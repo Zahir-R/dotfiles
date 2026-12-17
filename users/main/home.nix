@@ -1,5 +1,6 @@
 {
   pkgs,
+  settings,
   inputs,
   ...
 }:
@@ -7,8 +8,8 @@
   imports = [
     inputs.android-nixpkgs.hmModule
   ];
-  home.username = "zahir";
-  home.homeDirectory = "/home/zahir";
+  home.username = settings.username;
+  home.homeDirectory = "/home/${settings.username}";
   home.stateVersion = "26.05";
 
   home.file = {
@@ -91,8 +92,8 @@
     lfs.enable = true;
     settings = {
       user = {
-        name = "Zahir-R";
-        email = "195974849+Zahir-R@users.noreply.github.com";
+        name = settings.gitName;
+        email = settings.gitEmail;
       };
       core.editor = "nvim";
     };
@@ -182,7 +183,7 @@
     shellAliases = {
       ls = "eza --icons --group-directories-first";
       cat = "bat";
-      zconf = "nvim /etc/nixos/users/zahir/home.nix";
+      zconf = "nvim /etc/nixos/users/main/home.nix";
       heroic = "cd \"$HOME\" && heroic";
       steam = "cd $HOME && steam";
       cd = "z";

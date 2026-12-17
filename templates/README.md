@@ -14,8 +14,8 @@ Versions as of 2026-12-17 (nixpkgs-unstable): Node 26 · pnpm 12 · Python 3.15 
 | `frontend`   | Vue, Nuxt, Blazor            | pick with `parts`; Node + pnpm and/or .NET 11+10                                     |
 | `backend`    | .NET, Python, Node           | pick with `parts`; .NET 11+10 + `dotnet-ef`, Python 3.15 + uv + ruff, Node 26 + pnpm |
 | `fullstack`  | any combination of the above | same `parts` list, any mix of frontend and backend                                   |
-| `godot-mono` | Godot with C#                | Godot Mono + .NET 11/10/8 in one root, Wayland/NVIDIA launcher                       |
-| `godot`      | Godot with GDScript          | Godot + `gdformat`/`gdlint`, Wayland/NVIDIA launcher, no .NET                        |
+| `godot-mono` | Godot with C#                | Godot Mono + .NET 11/10/8 in one root, optional Wayland/NVIDIA launcher                       |
+| `godot`      | Godot with GDScript          | Godot + `gdformat`/`gdlint`, optional Wayland/NVIDIA launcher, no .NET                        |
 | `unity`      | Unity                        | Unity Hub + .NET 11/10 for editor tooling (Roslyn), git-lfs                          |
 | `dotnet`     | legacy shared .NET shell     | .NET 11/10/8; referenced from `.envrc` files, see the end                            |
 
@@ -31,14 +31,14 @@ Each folder has the same three files:
 
 ```bash
 mkdir my-app && cd my-app && git init
-nix flake init -t /etc/nixos#fullstack          # or frontend, backend, godot-mono, godot, unity
+nix flake init -t <repo>#fullstack              # or frontend, backend, godot-mono, godot, unity
 $EDITOR shell.nix                               # fullstack/frontend/backend: set `parts` (below)
 git add flake.nix shell.nix .envrc              # flakes only see git-tracked files
 direnv allow                                    # loads the shell now and on every cd
 ```
 
 `nix flake init` refuses to overwrite existing files. In an existing project, copy the three files by hand
-from `/etc/nixos/templates/<name>/`. Add `.direnv/` to the project's `.gitignore`.
+from `templates/<name>/` (`<repo>` is this repository: `github:OWNER/REPO` or a local path such as `~/nixos-config`). Add `.direnv/` to the project's `.gitignore`.
 
 No flakes? Delete `flake.nix`, put `use nix` in `.envrc`, and the shell is `shell.nix` alone.
 
@@ -146,9 +146,9 @@ pin ? {
   the compiled assembly. Without `DOTNET_ROOT` pointing at a newer runtime the nixpkgs Godot cannot load
   `net10.0`/`net11.0` code (it embeds .NET 8). Not tested: playing a full game, or exporting.
 - Godot 4.8 is expected to require the .NET 10 SDK, so `net10.0` is the safer target when you upgrade.
-- `godot4-mono` here is a small launcher (Wayland + NVIDIA offload flags, same as
-  `profiles/gamedev/engines.nix`). It shadows the system-wide Godot while the shell is active. Set
-  `nvidiaWayland = false;` at the top of `shell.nix` on machines without that setup.
+- By default `godot4-mono` is the plain nixpkgs binary. Set `nvidiaWayland = true;` at the top of `shell.nix`
+  on an NVIDIA laptop running Wayland: it then becomes a small launcher with Wayland and NVIDIA offload
+  flags (the same ones as `profiles/gamedev/engines.nix`) that shadows any system-wide Godot.
 - `unset LD_LIBRARY_PATH` is intentional: an inherited path to newer system libraries makes Godot crash
   with "GLIBC_x.y not found".
 - Team projects: pin the revision (Route A or B), so everybody has the same Godot version.
@@ -156,7 +156,7 @@ pin ? {
 ### `godot` (GDScript)
 
 Godot plus `gdformat`/`gdlint`. The language server is the Godot editor itself: keep the editor open on
-the project (Neovim connects to port 6008, see `/etc/nixos/AGENTS.md`). No .NET at all.
+the project (Neovim connects to port 6008, see `AGENTS.md` in the repo). No .NET at all.
 
 ### `unity`
 
@@ -200,7 +200,7 @@ needs a `dotnet` on `PATH`, and the templates provide it. **Tested:** a `net11.0
 `templates/dotnet` is a shared shell with SDKs 11, 10 and 8. Projects reference it from their `.envrc`:
 
 ```bash
-echo 'use flake path:/etc/nixos/templates/dotnet' > <project>/.envrc && direnv allow <project>
+echo 'use flake path:<path-to-this-repo>/templates/dotnet' > <project>/.envrc && direnv allow <project>
 ```
 
 It follows the NixOS system's nixpkgs revision, so it adds no extra download and no per-project pin. For
@@ -208,7 +208,7 @@ new projects prefer the full templates above.
 
 ## What was verified
 
-Checked on this laptop on 2026-12-17: every template evaluates and enters its shell; `frontend`, `backend`
+Checked on one x86_64 NixOS laptop (NVIDIA hybrid graphics) on 2026-12-17: every template evaluates and enters its shell; `frontend`, `backend`
 and `fullstack` with several `parts` combinations (including Python and Blazor); the unknown-part error;
 the non-flake route (`nix-shell`); `nix flake init -t` into an empty folder; `godot-mono` building and
 loading `net8.0` and `net11.0`; `godot` running; Roslyn on `net11.0` inside the `backend` shell.

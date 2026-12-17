@@ -2,7 +2,7 @@
 
 ## Overview
 
-Flake-based NixOS config (`nixos-unstable`) managing 4 machines, single user (`zahir`), with home-manager integration.
+Flake-based NixOS config (`nixos-unstable`) managing 4 machines, single user (name in `settings.nix`), with home-manager integration.
 
 ## Hosts
 
@@ -49,8 +49,8 @@ The user's zsh config defines `zreload [hostname]` (defaults to current hostname
 │   ├── gamedev/           # Unity Hub, Godot 4 Mono (Wayland+NVIDIA flags)
 │   ├── appdev/            # Android Studio, SDK tools
 │   └── webdev/            # Chromium, inotify tweaks
-├── users/zahir/
-│   ├── user.nix            # user decl (zahir: zsh, wheel+groups)
+├── users/main/
+│   ├── user.nix            # user decl (from settings.nix: zsh, wheel+groups)
 │   ├── home.nix            # home-manager: Alacritty, zoxide, starship, zsh config, direnv, cursor theme, Neovim/Hyprland dotfiles
 │   └── starship.toml       # starship prompt config
 ```
@@ -63,11 +63,11 @@ The user's zsh config defines `zreload [hostname]` (defaults to current hostname
 - **No `shell.nix` or `devShell`** — all packages are installed system-wide via `environment.systemPackages`. Per-project runtimes (Node, Java, .NET) should be handled via per-project `nix-shell`/`devShell`, NOT added to profiles.
 - **.NET SDK for Neovim/Roslyn** — nvim's C# LSP fails with "No .NET SDKs were found" unless an SDK is in the environment where nvim starts. `templates/dotnet/` is a shared devShell; a project opts in with a one-line `.envrc` (`use flake path:/etc/nixos/templates/dotnet`). New files under `/etc/nixos` must be `git add`ed or flakes won't see them.
 - **Project dev-shell templates** — `templates/` (frontend, backend, fullstack, godot-mono, godot, unity, plus the legacy shared `dotnet`): newest versions from nixos-unstable, one `shell.nix` + thin `flake.nix` + `.envrc` each. Use with `nix flake init -t /etc/nixos#<name>`. Per-project pinning (flake.lock or the `pin` block with `rev`/`sha256`), part selection and per-engine notes are in `templates/README.md`. Do not commit a `flake.lock` inside the new templates (it would pin every future copy); only the legacy `dotnet` one has a lock, on purpose.
-- **Web stack (XAMPP replacement)** — `profiles/webstack/`: Apache (mod_php, `prefork`) + MariaDB + phpMyAdmin 5.2.3 (pinned tarball; not in nixpkgs), localhost-only, enabled on `Desktop` and `Victus`. `http://localhost/` serves `~/htdocs` (Apache runs as `zahir`, `.htaccess`/mod_rewrite on), `http://localhost/phpmyadmin` (user `root`, empty password, like XAMPP), `~/sql-imports` is phpMyAdmin's server-side upload dir for big dumps. PHP limits are sized for imports (1 GB). The empty root password is set by the `mysql-dev-root` oneshot unit. Dev-laptop setup, not for production.
+- **Web stack (XAMPP replacement)** — `profiles/webstack/`: Apache (mod_php, `prefork`) + MariaDB + phpMyAdmin 5.2.3 (pinned tarball; not in nixpkgs), localhost-only, enabled on `Desktop` and `Victus`. `http://localhost/` serves `~/htdocs` (Apache runs as the configured user, `.htaccess`/mod_rewrite on), `http://localhost/phpmyadmin` (user `root`, empty password, like XAMPP), `~/sql-imports` is phpMyAdmin's server-side upload dir for big dumps. PHP limits are sized for imports (1 GB). The empty root password is set by the `mysql-dev-root` oneshot unit. Dev-laptop setup, not for production.
 - Profiles contain heavyweight apps or persistent services only (game engines, databases, desktop environments, IDEs).
-- **Android** toolchain is in `profiles/appdev/` (only on `webwork`). Uses `android-nixpkgs` overlay, expects SDK at `/home/zahir/Android/Sdk`.
+- **Android** toolchain is in `profiles/appdev/` (only on `webwork`). Uses `android-nixpkgs` overlay, expects SDK at `/home/<user>/Android/Sdk`.
 - **Godot** on gamedev has explicit NVIDIA/Wayland wrapper flags in `profiles/gamedev/engines.nix`.
-- **No README** exists — `AGENTS.md` is the only doc.
+- **Docs**: `README.md` (overview and how to adapt), `templates/README.md` (project templates); this file is the agent/maintainer reference.
 
 ## Style / conventions
 

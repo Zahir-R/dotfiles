@@ -1,5 +1,5 @@
 {
-  description = "Shared .NET devShell (newest SDKs) — referenced by projects via .envrc: use flake path:/etc/nixos/templates/dotnet";
+  description = "Shared .NET devShell (newest SDKs) — referenced by projects via .envrc: use flake path:<path-to-this-repo>/templates/dotnet";
 
   # "nixpkgs" resolves through the system flake registry (same revision as the NixOS config), so this
   # shell adds no extra nixpkgs download. For a per-project pin, use one of the other templates.

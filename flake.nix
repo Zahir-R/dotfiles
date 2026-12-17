@@ -21,10 +21,11 @@
     }@inputs:
     let
       system = "x86_64-linux";
-      specialArgs = { inherit inputs; };
+      settings = import ./settings.nix;
+      specialArgs = { inherit inputs settings; };
       sharedModules = [
         ./modules/core/base.nix
-        ./users/zahir/user.nix
+        ./users/main/user.nix
 
         home-manager.nixosModules.home-manager
         {
@@ -32,8 +33,8 @@
           home-manager.useUserPackages = true;
           # move pre-existing unmanaged files aside (foo -> foo.bak) instead of failing the rebuild
           home-manager.backupFileExtension = "bak";
-          home-manager.extraSpecialArgs = { inherit inputs; };
-          home-manager.users.zahir = import ./users/zahir/home.nix;
+          home-manager.extraSpecialArgs = { inherit inputs settings; };
+          home-manager.users.${settings.username} = import ./users/main/home.nix;
         }
       ];
     in

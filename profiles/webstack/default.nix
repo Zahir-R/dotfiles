@@ -2,11 +2,11 @@
 #   http://localhost/            -> ~/htdocs        (put your PHP/HTML projects here)
 #   http://localhost/phpmyadmin  -> phpMyAdmin      (user: root, empty password, like XAMPP)
 #   ~/sql-imports                -> phpMyAdmin "upload directory" for dumps too big to upload
-# Apache runs as the user "zahir"
+# Apache runs as the configured user (settings.nix)
 # listens on 127.0.0.1 only. This is a dev-laptop setup, not a production one.
-{ pkgs, config, ... }:
+{ pkgs, config, settings, ... }:
 let
-  user = "zahir";
+  user = settings.username;
   docroot = "/home/${user}/htdocs";
   uploads = "/home/${user}/sql-imports";
 

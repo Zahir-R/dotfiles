@@ -1,4 +1,4 @@
-{ pkgs, inputs, ... }: {
+{ pkgs, inputs, settings, ... }: {
   nixpkgs.overlays = [
     inputs.android-nixpkgs.overlays.default
   ];
@@ -14,6 +14,6 @@
   ];
 
   environment.sessionVariables = {
-    ANDROID_HOME = "/home/zahir/Android/Sdk";
+    ANDROID_HOME = "/home/${settings.username}/Android/Sdk";
   };
 }

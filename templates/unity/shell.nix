@@ -1,5 +1,5 @@
 # Unity dev shell: Unity Hub + a .NET SDK for editor tooling (Roslyn). Newest from nixpkgs-unstable.
-# The Unity EDITOR itself is installed by Unity Hub, not by Nix. See /etc/nixos/templates/README.md
+# The Unity EDITOR itself is installed by Unity Hub, not by Nix. See templates/README.md in the repo
 {
   # Only used by `nix-shell` / `use nix` (the non-flake route); flake.nix passes its own `pkgs`.
   # "nixos-unstable" is a branch name = always the newest. To PIN this project to one nixpkgs

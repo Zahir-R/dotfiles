@@ -1,5 +1,5 @@
 # Godot (GDScript) dev shell. Newest Godot from nixpkgs-unstable. No .NET.
-# Usage, pinning and updating: see /etc/nixos/templates/README.md
+# Usage, pinning and updating: see templates/README.md in the repo
 {
   # Only used by `nix-shell` / `use nix` (the non-flake route); flake.nix passes its own `pkgs`.
   # "nixos-unstable" is a branch name = always the newest. To PIN this project to one nixpkgs
@@ -15,8 +15,8 @@
 }:
 let
   # Same launch flags as the system profile (profiles/gamedev/engines.nix): Wayland + NVIDIA offload.
-  # Set to false on machines without that setup.
-  nvidiaWayland = true;
+  # Set to true on NVIDIA laptops running Wayland (hybrid graphics).
+  nvidiaWayland = false;
 
   # A small launcher script, not an override: overriding the Godot package would rebuild it from source.
   godot =

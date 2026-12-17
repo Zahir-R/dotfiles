@@ -1,5 +1,5 @@
 # Frontend (Vue / Nuxt / Blazor) dev shell. Newest versions from nixpkgs-unstable.
-# Usage, pinning and updating: see /etc/nixos/templates/README.md
+# Usage, pinning and updating: see templates/README.md in the repo
 {
   # Only used by `nix-shell` / `use nix` (the non-flake route); flake.nix passes its own `pkgs`.
   # "nixos-unstable" is a branch name = always the newest. To PIN this project to one nixpkgs
