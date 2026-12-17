@@ -39,7 +39,7 @@
       buildInputs = [ makeWrapper ];
       postBuild = ''
         wrapProgram $out/bin/DiscordPTB \
-          --add-flags "--enable-features=UseOzonePlatform,WaylandWindowDecorations --ozone-platform=wayland --enable-wayland-ime"
+          --add-flags "--enable-features=UseOzonePlatform,WaylandWindowDecorations --ozone-platform=wayland --enable-wayland-ime --use-gl=egl --disable-gpu-memory-buffer-video-frames"
       '';
     })
 
@@ -50,9 +50,7 @@
     feh
     mpv
     visidata
-    ueberzugpp
     droidcam
-    gh
     lazygit
     just
     sqlite
@@ -61,14 +59,50 @@
     vtsls
     eslint
     prettierd
+    vue-language-server
+    tailwindcss-language-server
+    vscode-langservers-extracted
+    emmet-language-server
+
+    roslyn-ls
+    netcoredbg
+    vscode-js-debug
+
+    gdtoolkit_4
+    glsl_analyzer
+    marksman
+    phpactor
+
+    copilot-language-server
+
+    mariadb.client
+    postgresql_16
+    sqlcmd
+
     luanti
+    claude-code
   ];
 
   xdg.configFile."nvim".source = ../../config/nvim;
+  xdg.configFile."opencode/opencode.jsonc".source = ../../config/opencode/opencode.jsonc;
 
   programs.git = {
     enable = true;
     lfs.enable = true;
+    settings = {
+      user = {
+        name = "Zahir-R";
+        email = "195974849+Zahir-R@users.noreply.github.com";
+      };
+      core.editor = "nvim";
+    };
+  };
+
+  # preferences only; the login token (~/.config/gh/hosts.yml) stays local: run `gh auth login`
+  programs.gh = {
+    enable = true;
+    gitCredentialHelper.enable = true;
+    settings.git_protocol = "https";
   };
 
   programs.alacritty = {
@@ -151,6 +185,7 @@
       zconf = "nvim /etc/nixos/users/zahir/home.nix";
       heroic = "cd \"$HOME\" && heroic";
       steam = "cd $HOME && steam";
+      cd = "z";
     };
 
     initContent = ''
@@ -180,6 +215,7 @@
   };
 
   home.pointerCursor = {
+    enable = true;
     gtk.enable = true;
     x11.enable = true;
     package = pkgs.bibata-cursors;
@@ -188,4 +224,6 @@
   };
 
   programs.home-manager.enable = true;
+
+  home.enableNixpkgsReleaseCheck = false;
 }

@@ -30,6 +30,8 @@
         {
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
+          # move pre-existing unmanaged files aside (foo -> foo.bak) instead of failing the rebuild
+          home-manager.backupFileExtension = "bak";
           home-manager.extraSpecialArgs = { inherit inputs; };
           home-manager.users.zahir = import ./users/zahir/home.nix;
         }
@@ -45,6 +47,7 @@
             ./profiles/nvidia
             ./profiles/gamedev
             ./profiles/games
+            ./profiles/webstack
           ];
         };
 
@@ -54,8 +57,9 @@
             ./hosts/HP_Victus_15
             ./profiles/desktop
             ./profiles/nvidia
-            ./profiles/appdev
-            ./profiles/databases
+            ./profiles/gamedev
+            ./profiles/games
+            ./profiles/webstack
           ];
         };
 
@@ -78,3 +82,5 @@
       };
     };
 }
+
+

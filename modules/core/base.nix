@@ -12,6 +12,13 @@
   ];
   nixpkgs.config.allowUnfree = true;
 
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+  };
+  nix.optimise.automatic = true;
+
   programs.zsh.enable = true;
 
   fonts.packages = with pkgs; [

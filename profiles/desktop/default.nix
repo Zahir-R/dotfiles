@@ -1,8 +1,17 @@
 { pkgs, ... }: {
-  programs.hyprland.enable = true;
+  programs.hyprland = {
+    enable = true;
+    withUWSM = true;
+  };
   security.rtkit.enable = true;
 
-  services.pipewire = { 
+  xdg.portal = {
+    enable = true;
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    config.common.default = "*";
+  };
+
+  services.pipewire = {
     enable = true;
     alsa.enable = true;
     alsa.support32Bit = true;
@@ -21,11 +30,22 @@
       package = pkgs.kdePackages.sddm;
       theme = "catppuccin-mocha-mauve";
     };
-    defaultSession = "hyprland";
+    defaultSession = "hyprland-uwsm";
   };
 
   environment.systemPackages = with pkgs; [
-    (catppuccin-sddm.override { flavor = "mocha"; accent = "mauve"; })
-    rofi waybar wl-clipboard xdg-utils thunar firefox eza bat bibata-cursors
+    (catppuccin-sddm.override {
+      flavor = "mocha";
+      accent = "mauve";
+    })
+    rofi
+    waybar
+    wl-clipboard
+    xdg-utils
+    thunar
+    firefox
+    eza
+    bat
+    bibata-cursors
   ];
 }

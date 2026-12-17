@@ -22,6 +22,32 @@
 ------------------
 
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
+-- Explicit rules rather than a wildcard: "auto" scale derives from EDID
+-- physical size, which makes a projector's image come out far too large.
+-- The laptop panel is HiDPI and wants 1.5; a projector is always 1.
+hl.monitor({
+  output   = "eDP-1",
+  mode     = "preferred",
+  position = "auto",
+  scale    = 1.5,
+})
+
+-- The projector is 1920x1080@60-capable but reports 1024x768 as its preferred
+-- mode. Pinning it to the laptop's resolution is what makes mirroring work:
+-- Hyprland only mirrors when the mirror target's mode matches the master, and
+-- "preferred" here would resolve to 1024x768 and silently break the mirror.
+-- It sits on the dGPU, so this is a cross-GPU mirror; both panels track the
+-- focused workspace and the cursor stays live on the laptop.
+hl.monitor({
+  output   = "HDMI-A-1",
+  mode     = "1920x1080@60",
+  position = "auto",
+  scale    = 1,
+  mirror   = "eDP-1",
+})
+
+-- Fallback for any output not named above. Hyprland prefers a named rule when
+-- one exists, so this only affects monitors we have not enumerated.
 hl.monitor({
   output   = "",
   mode     = "preferred",
