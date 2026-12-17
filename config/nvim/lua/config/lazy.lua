@@ -41,5 +41,8 @@ require("lazy").setup({
       },
     },
   },
-  lockfile = vim.fn.stdpath("state") .. "/lazy-lock.json",
+  -- The config dir is a read-only Nix store path, so the lockfile lives in the repo checkout
+  -- (writable, tracked in git); falls back to local state if the repo isn't at /etc/nixos.
+  lockfile = vim.uv.fs_stat("/etc/nixos/config/nvim") and "/etc/nixos/config/nvim/lazy-lock.json"
+    or vim.fn.stdpath("state") .. "/lazy-lock.json",
 })
