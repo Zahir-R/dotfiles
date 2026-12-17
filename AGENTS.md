@@ -37,6 +37,7 @@ The user's zsh config defines `zreload [hostname]` (defaults to current hostname
 ├── flake.lock
 ├── config/hypr/           # Hyprland dotfile (hyprland.lua)
 ├── config/nvim/           # Neovim config (LazyVim)
+├── templates/             # per-project dev shells: nix flake init -t /etc/nixos#<name>; docs in templates/README.md
 ├── hosts/
 │   └── <host>/default.nix # per-host: hostname, boot loader, swap, hw-specific
 ├── modules/
@@ -60,7 +61,8 @@ The user's zsh config defines `zreload [hostname]` (defaults to current hostname
 - **`sharedModules`** list in `flake.nix:19-28` applies to ALL hosts: `base.nix`, `user.nix`, home-manager.
 - **Profiles** in `profiles/` are composable, optional role modules. A host picks which profiles to enable.
 - **No `shell.nix` or `devShell`** — all packages are installed system-wide via `environment.systemPackages`. Per-project runtimes (Node, Java, .NET) should be handled via per-project `nix-shell`/`devShell`, NOT added to profiles.
-- **.NET SDK for Neovim/Roslyn** — nvim's C# LSP fails with "No .NET SDKs were found" unless an SDK is in the environment where nvim starts. `templates/dotnet/` is a shared devShell; a project opts in with a one-line `.envrc` (`use flake path:/etc/nixos/templates/dotnet`), see its README. New files under `/etc/nixos` must be `git add`ed or flakes won't see them.
+- **.NET SDK for Neovim/Roslyn** — nvim's C# LSP fails with "No .NET SDKs were found" unless an SDK is in the environment where nvim starts. `templates/dotnet/` is a shared devShell; a project opts in with a one-line `.envrc` (`use flake path:/etc/nixos/templates/dotnet`). New files under `/etc/nixos` must be `git add`ed or flakes won't see them.
+- **Project dev-shell templates** — `templates/` (frontend, backend, fullstack, godot-mono, godot, unity, plus the legacy shared `dotnet`): newest versions from nixos-unstable, one `shell.nix` + thin `flake.nix` + `.envrc` each. Use with `nix flake init -t /etc/nixos#<name>`. Per-project pinning (flake.lock or the `pin` block with `rev`/`sha256`), part selection and per-engine notes are in `templates/README.md`. Do not commit a `flake.lock` inside the new templates (it would pin every future copy); only the legacy `dotnet` one has a lock, on purpose.
 - **Web stack (XAMPP replacement)** — `profiles/webstack/`: Apache (mod_php, `prefork`) + MariaDB + phpMyAdmin 5.2.3 (pinned tarball; not in nixpkgs), localhost-only, enabled on `Desktop` and `Victus`. `http://localhost/` serves `~/htdocs` (Apache runs as `zahir`, `.htaccess`/mod_rewrite on), `http://localhost/phpmyadmin` (user `root`, empty password, like XAMPP), `~/sql-imports` is phpMyAdmin's server-side upload dir for big dumps. PHP limits are sized for imports (1 GB). The empty root password is set by the `mysql-dev-root` oneshot unit. Dev-laptop setup, not for production.
 - Profiles contain heavyweight apps or persistent services only (game engines, databases, desktop environments, IDEs).
 - **Android** toolchain is in `profiles/appdev/` (only on `webwork`). Uses `android-nixpkgs` overlay, expects SDK at `/home/zahir/Android/Sdk`.
@@ -85,5 +87,7 @@ Manual on a new machine (cannot or should not live in the repo):
 - Godot editor settings (Godot rewrites its own `~/.config/godot/editor_settings-4.x.tres`): Network > Language Server port `6008` (nvim's `gdscript` LSP expects it; env `GDScript_Port` overrides), Network > Debug Adapter on, and Text Editor > External: use external editor, exec path `nvim`, flags from `config/nvim/lua/config/autocmds.lua`.
 - App state/logins (Chrome, Firefox, Discord, Steam, Unity Hub, Heroic, OBS) is intentionally not tracked.
 - .NET SDK for nvim/Roslyn is per-project: `.envrc` with `use flake path:/etc/nixos/templates/dotnet` (see `templates/dotnet/README.md`).
+
+
 
 

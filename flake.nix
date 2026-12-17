@@ -80,7 +80,38 @@
           ];
         };
       };
+
+      # nix flake init -t /etc/nixos#<name>   (documentation: templates/README.md)
+      templates = {
+        frontend = {
+          path = ./templates/frontend;
+          description = "Vue / Nuxt / Blazor dev shell (newest versions)";
+        };
+        backend = {
+          path = ./templates/backend;
+          description = ".NET / Python / Node dev shell (newest versions)";
+        };
+        fullstack = {
+          path = ./templates/fullstack;
+          description = "Any mix of Vue/Nuxt/Blazor and .NET/Python/Node (newest versions)";
+        };
+        godot-mono = {
+          path = ./templates/godot-mono;
+          description = "Godot Mono (C#) dev shell: newest Godot and .NET";
+        };
+        godot = {
+          path = ./templates/godot;
+          description = "Godot (GDScript) dev shell: newest Godot, gdtoolkit";
+        };
+        unity = {
+          path = ./templates/unity;
+          description = "Unity dev shell: Unity Hub and a .NET SDK for editor tooling";
+        };
+        dotnet = {
+          path = ./templates/dotnet;
+          description = "Shared .NET SDK shell (legacy; referenced from project .envrc files)";
+        };
+      };
     };
 }
-
 
