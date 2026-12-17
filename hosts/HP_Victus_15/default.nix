@@ -10,7 +10,7 @@
   boot.loader.systemd-boot.configurationLimit = 5;
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.efi.efiSysMountPoint = "/boot/efi";
-  boot.loader.timeout = 0;
+  boot.loader.timeout = 3;
   boot.loader.grub.enable = false;
   system.stateVersion = "26.05";
 
@@ -63,8 +63,9 @@
   systemd.sleep.settings.Sleep = {
     HibernateDelaySec = "30m";
     SuspendState = "s2idle";
-    # Power off normally after writing the image instead of asking the firmware to enter ACPI S4
-    # ("platform", the default). Firmware S4 on some laptops reboots/wakes by itself, notably on AC.
-    HibernateMode = "shutdown";
+    # "platform" = firmware ACPI S4. Tested on this laptop (2026-12-17): it powers off and resumes
+    # cleanly, while "shutdown" (kernel power-off after the image) hung forever at a blinking cursor.
+    # If it ever reboots or wakes by itself on AC again, see the notes in this file's history.
+    HibernateMode = "platform shutdown";
   };
 }
